@@ -1,0 +1,33 @@
+# Plan d'avancement par étapes
+
+## Phase 1 — Conception et préparation
+- [x] Étape 1 : dépôt, structure des dossiers, documentation/, docker-compose MySQL, .env.example
+- [x] Étape 2 : modèle de données détaillé (documentation/modele-de-donnees.md)
+
+## Phase 2 — Initialisation technique
+- [x] Étape 3 : backend NestJS (config, TypeORM, Swagger, préfixe /api/v1)
+- [ ] Étape 4 : mobile Expo (TypeScript, Expo Router, thème, i18n fr/ar)
+- [ ] Étape 5 : back-office React (Vite, Tailwind, React Router)
+
+## Phase 3 — Backend
+- [ ] Étape 6 : auth (register, login, refresh, logout, me) + users
+- [ ] Étape 7 : rôles et permissions + guards
+- [ ] Étape 8 : catégories et brochures + upload PDF
+- [ ] Étape 9 : horaires de prières
+- [ ] Étape 10 : vidéos, biographie, événements, annonces
+- [ ] Étape 11 : favoris, préférences, notifications
+
+## Phase 4 — Application mobile
+- [ ] Étape 12 : thème, composants UI, navigation
+- [ ] Étape 13 : accueil, bibliothèque, lecteur PDF
+- [ ] Étape 14 : horaires, vidéothèque, biographie, événements
+- [ ] Étape 15 : connexion, inscription, profil, favoris
+
+## Phase 5 — Back-office
+- [ ] Étape 16 : authentification admin et tableau de bord
+- [ ] Étape 17 : gestion des contenus, membres et rôles
+
+## Phases 6 à 8
+- [ ] Notifications push et hors-ligne
+- [ ] Tests (unitaires, API, RTL arabe, Android / iOS)
+- [ ] Déploiement

@@ -1,0 +1,42 @@
+# Architecture et décisions
+
+Synthèse technique. Les documents de référence restent `cahier-des-charges.md` et `systeme-de-design.md`.
+
+## Vue d'ensemble
+
+```text
+Mobile (Expo)      Back-office (React)
+      \                 /
+           HTTPS
+             |
+     API REST /api/v1 (NestJS)
+             |
+   MySQL 8 | Stockage médias | Notifications push
+```
+
+## Stack
+
+- **Mobile** : React Native, Expo, TypeScript, Expo Router, TanStack Query, Zustand, React Hook Form, Zod, Expo Notifications, Expo SQLite
+- **Backend** : NestJS, TypeORM, MySQL 8, JWT + Passport, Argon2, Swagger
+- **Back-office** : React, TypeScript, Tailwind CSS, React Router, TanStack Query, Recharts
+- **Outils** : Docker, Git/GitHub, Postman, GitHub Actions, Figma
+
+## Règles clés
+
+- Horaires de prières : saisis et publiés par l'administration, jamais calculés automatiquement ; période de validité (début / fin) pour ne pas afficher un ancien calendrier. Six horaires : Fajar, Sobha, Tisbar, Takoussane, Timis, Gué.
+- Permissions toujours vérifiées côté serveur (guards NestJS).
+- Un éditeur ne peut pas modifier les rôles ni les permissions des administrateurs.
+- Contenus multilingues (fr, ar) structurés pour ajouter le wolof plus tard.
+- Vidéos jamais téléchargées automatiquement ; PDF téléchargés explicitement pour le hors-ligne.
+
+## Décisions à trancher
+
+| Sujet | Constat | Choix retenu pour l'instant |
+|---|---|---|
+| Navigation mobile | Le design system indique Accueil / Bibliothèque / Activités / Profil ; les maquettes montrent Accueil / Bibliothèque / Vidéos / Profil (et Favoris sur la seconde planche) | Suivre le design system, à confirmer |
+| « Cinq prières » | Le cahier des charges liste six horaires | Six horaires implémentés |
+
+## Modèle de données (tables)
+
+users, roles, permissions, role_permissions, categories, brochures, prayer_schedules, prayer_times,
+videos, biography_sections, events, announcements, notifications, favorites, user_preferences, media_files.
