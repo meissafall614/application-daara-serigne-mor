@@ -15,5 +15,7 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv): DataSourceOption
     synchronize: false, // schéma géré uniquement par les migrations
     migrationsRun: false,
     logging: env.NODE_ENV === 'development' ? ['error', 'warn', 'migration'] : ['error'],
+    // Docker mysql:8 local utilise caching_sha2_password sans TLS ; en production, activer TLS.
+    ...(env.NODE_ENV !== 'production' ? { extra: { allowPublicKeyRetrieval: true } } : {}),
   };
 }

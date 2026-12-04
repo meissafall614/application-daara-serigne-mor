@@ -16,7 +16,7 @@ describe('Health (e2e)', () => {
     await app.init();
   });
 
-  afterAll(() => app.close());
+  afterAll(() => app?.close());
 
   it('GET /api/v1/health', () =>
     request(app.getHttpServer()).get('/api/v1/health').expect(200));
