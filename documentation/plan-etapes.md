@@ -12,7 +12,7 @@
 ## Phase 3 — Backend
 - [x] Étape 6 : auth (register, login, refresh, logout, me) + users
 - [x] Étape 7 : rôles et permissions + guards
-- [ ] Étape 8 : catégories et brochures + upload PDF
+- [x] Étape 8 : catégories et brochures + upload PDF
 - [ ] Étape 9 : horaires de prières
 - [ ] Étape 10 : vidéos, biographie, événements, annonces
 - [ ] Étape 11 : favoris, préférences, notifications

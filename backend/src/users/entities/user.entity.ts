@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity.js';
+import { MediaFile } from '../../media/entities/media-file.entity.js';
 import { Role } from '../../roles/entities/role.entity.js';
 import { UserStatus } from '../enums/user-status.enum.js';
 
@@ -19,6 +20,13 @@ export class User extends BaseEntity {
   @ManyToOne(() => Role, { eager: true, nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'role_id' })
   role: Role;
+
+  @Column({ type: 'int', unsigned: true, nullable: true })
+  avatarId: number | null;
+
+  @ManyToOne(() => MediaFile, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'avatar_id' })
+  avatar: MediaFile | null;
 
   @Column({ type: 'enum', enum: UserStatus, default: UserStatus.ACTIVE })
   status: UserStatus;

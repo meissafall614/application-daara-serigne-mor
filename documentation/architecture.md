@@ -49,3 +49,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - L'administrateur possède toujours toutes les permissions : son rôle n'est modifiable par aucune route.
 - Hiérarchie member < editor < admin : un non-administrateur ne gère que des rôles strictement inférieurs au sien, ne peut pas accorder une permission qu'il ne détient pas, et ne peut pas modifier son propre rôle.
 - Le dernier administrateur actif ne peut être ni rétrogradé ni suspendu.
+
+## Fichiers et publication
+
+- Les fichiers sont stockés hors base (dossier `UPLOADS_DIR`), clés `AAAA/MM/uuid.ext`, métadonnées dans `media_files`.
+- Type détecté par octets magiques (PDF, JPEG, PNG, WebP) ; PDF ≤ 25 Mo, image ≤ 5 Mo ; SVG refusé.
+- Un fichier est public si et seulement si une brochure publiée l'utilise ; sinon il est privé.
+- URLs publiques : `GET /files/:id` (lecture), `GET /brochures/:id/download` (téléchargement + compteur).
+- Workflow : draft → pending_review → published → archived. Soumettre : `*:update` ; publier ou dépublier : `*:publish` ; archiver : `*:delete`. Un contenu publié ou archivé ne se modifie qu'avec `*:publish`.
+- Recherche de brochures par `LIKE` sur le titre (le catalogue reste petit) plutôt que FULLTEXT.

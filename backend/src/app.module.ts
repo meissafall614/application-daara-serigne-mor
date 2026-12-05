@@ -5,9 +5,12 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
+import { BrochuresModule } from './brochures/brochures.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 import { buildDataSourceOptions } from './config/database.config.js';
 import { envValidationSchema } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
+import { MediaModule } from './media/media.module.js';
 import { PermissionsGuard } from './permissions/guards/permissions.guard.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
 import { RolesModule } from './roles/roles.module.js';
@@ -40,6 +43,9 @@ import { UsersModule } from './users/users.module.js';
     RolesModule,
     UsersModule,
     AuthModule,
+    MediaModule,
+    CategoriesModule,
+    BrochuresModule,
   ],
   providers: [
     // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions
