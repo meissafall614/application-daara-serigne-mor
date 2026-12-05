@@ -7,7 +7,7 @@
 ## Phase 2 — Initialisation technique
 - [x] Étape 3 : backend NestJS (config, TypeORM, Swagger, préfixe /api/v1)
 - [x] Étape 4 : mobile Expo (TypeScript, Expo Router, thème, i18n fr/ar)
-- [ ] Étape 5 : back-office React (Vite, Tailwind, React Router)
+- [x] Étape 5 : back-office React (Vite, Tailwind, React Router)
 
 ## Phase 3 — Backend
 - [ ] Étape 6 : auth (register, login, refresh, logout, me) + users
