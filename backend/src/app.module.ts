@@ -3,10 +3,15 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module.js';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { buildDataSourceOptions } from './config/database.config.js';
 import { envValidationSchema } from './config/env.validation.js';
-import { AuthModule } from './auth/auth.module.js';
 import { HealthModule } from './health/health.module.js';
+import { PermissionsGuard } from './permissions/guards/permissions.guard.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { RolesModule } from './roles/roles.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -29,11 +34,18 @@ import { HealthModule } from './health/health.module.js';
         autoLoadEntities: true,
       }),
     }),
-    // Limitation globale : 100 requêtes / minute / IP (routes sensibles resserrées plus tard)
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     HealthModule,
+    PermissionsModule,
+    RolesModule,
+    UsersModule,
     AuthModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
+  ],
 })
 export class AppModule {}

@@ -40,3 +40,12 @@ Mobile (Expo)      Back-office (React)
 
 users, roles, permissions, role_permissions, categories, brochures, prayer_schedules, prayer_times,
 videos, biography_sections, events, announcements, notifications, favorites, user_preferences, media_files.
+
+## Permissions et hiérarchie
+
+- Permissions de la forme `ressource:action` (34 au total), associées aux rôles par `role_permissions`.
+- Routes protégées par `@RequirePermissions(...)` (toutes les permissions listées sont exigées).
+- Les routes sans `@Public()` exigent une connexion ; sans `@RequirePermissions`, aucun droit particulier.
+- L'administrateur possède toujours toutes les permissions : son rôle n'est modifiable par aucune route.
+- Hiérarchie member < editor < admin : un non-administrateur ne gère que des rôles strictement inférieurs au sien, ne peut pas accorder une permission qu'il ne détient pas, et ne peut pas modifier son propre rôle.
+- Le dernier administrateur actif ne peut être ni rétrogradé ni suspendu.
