@@ -10,7 +10,7 @@
 - [x] Étape 5 : back-office React (Vite, Tailwind, React Router)
 
 ## Phase 3 — Backend
-- [ ] Étape 6 : auth (register, login, refresh, logout, me) + users
+- [x] Étape 6 : auth (register, login, refresh, logout, me) + users
 - [ ] Étape 7 : rôles et permissions + guards
 - [ ] Étape 8 : catégories et brochures + upload PDF
 - [ ] Étape 9 : horaires de prières
