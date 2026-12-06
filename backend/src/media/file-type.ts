@@ -9,12 +9,18 @@ export interface DetectedFile {
 export const MAX_BYTES: Record<MediaKind, number> = {
   [MediaKind.PDF]: 25 * 1024 * 1024,
   [MediaKind.IMAGE]: 5 * 1024 * 1024,
-  [MediaKind.VIDEO]: 0, // les vidéos hébergées arrivent à l'étape 10
+  [MediaKind.VIDEO]: 200 * 1024 * 1024,
 };
 
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+/** Limite appliquée par Multer pendant le transfert (la plus grande de toutes). */
+export const MAX_UPLOAD_BYTES = MAX_BYTES[MediaKind.VIDEO];
+
+/** Nombre d'octets lus au début d'un fichier pour l'identifier. */
+export const HEAD_BYTES = 16;
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+// Les fichiers HEIC partagent la signature « ftyp » : on n'accepte que les marques vidéo.
+const MP4_BRAND = /^(iso.|mp4.|avc1|M4V |qt {2}|dash|MSNV)$/;
 
 export function detectFileType(buf: Buffer): DetectedFile | null {
   if (buf.length >= 5 && buf.subarray(0, 5).toString('latin1') === '%PDF-') {
@@ -32,6 +38,16 @@ export function detectFileType(buf: Buffer): DetectedFile | null {
     buf.subarray(8, 12).toString('latin1') === 'WEBP'
   ) {
     return { kind: MediaKind.IMAGE, mime: 'image/webp', ext: 'webp' };
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(4, 8).toString('latin1') === 'ftyp' &&
+    MP4_BRAND.test(buf.subarray(8, 12).toString('latin1'))
+  ) {
+    return { kind: MediaKind.VIDEO, mime: 'video/mp4', ext: 'mp4' };
+  }
+  if (buf.length >= 4 && buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) {
+    return { kind: MediaKind.VIDEO, mime: 'video/webm', ext: 'webm' };
   }
   return null;
 }

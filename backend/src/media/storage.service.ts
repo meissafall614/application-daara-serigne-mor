@@ -1,9 +1,9 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { createReadStream, ReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
+import { constants as fsConstants, createReadStream, ReadStream } from 'node:fs';
+import { copyFile, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -17,19 +17,27 @@ export class StorageService implements OnModuleInit {
     await mkdir(this.root, { recursive: true });
   }
 
-  /** Enregistre le fichier et retourne sa clé (AAAA/MM/uuid.ext). Le nom client n'est jamais utilisé. */
-  async save(buffer: Buffer, ext: string): Promise<string> {
+  /** Déplace un fichier temporaire dans le stockage et retourne sa clé (AAAA/MM/uuid.ext). */
+  async saveFromPath(sourcePath: string, ext: string): Promise<string> {
     const now = new Date();
     const month = String(now.getUTCMonth() + 1).padStart(2, '0');
     const key = `${now.getUTCFullYear()}/${month}/${randomUUID()}.${ext}`;
     const full = this.resolveKey(key);
     await mkdir(dirname(full), { recursive: true });
-    await writeFile(full, buffer, { flag: 'wx' });
+
+    try {
+      await rename(sourcePath, full);
+    } catch (error) {
+      // Dossier temporaire sur un autre disque : copie puis suppression
+      if ((error as NodeJS.ErrnoException).code !== 'EXDEV') throw error;
+      await copyFile(sourcePath, full, fsConstants.COPYFILE_EXCL);
+      await rm(sourcePath, { force: true });
+    }
     return key;
   }
 
-  createReadStream(key: string): ReadStream {
-    return createReadStream(this.resolveKey(key));
+  createReadStream(key: string, range?: { start: number; end: number }): ReadStream {
+    return createReadStream(this.resolveKey(key), range);
   }
 
   async exists(key: string): Promise<boolean> {
@@ -42,6 +50,25 @@ export class StorageService implements OnModuleInit {
 
   async delete(key: string): Promise<void> {
     await rm(this.resolveKey(key), { force: true });
+  }
+
+  /** Liste tous les fichiers stockés (utilisé par le nettoyage des orphelins, partie B). */
+  async listFiles(): Promise<Array<{ key: string; modifiedAt: Date }>> {
+    const files: Array<{ key: string; modifiedAt: Date }> = [];
+    const walk = async (dir: string): Promise<void> => {
+      for (const entry of await readdir(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (entry.isFile()) {
+          files.push({
+            key: relative(this.root, full).split(sep).join('/'),
+            modifiedAt: (await stat(full)).mtime,
+          });
+        }
+      }
+    };
+    await walk(this.root);
+    return files;
   }
 
   /** Empêche toute sortie du dossier d'uploads (path traversal). */

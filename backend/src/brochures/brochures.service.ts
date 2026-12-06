@@ -16,7 +16,7 @@ import { Paginated } from '../common/dto/paginated.js';
 import { PublicationStatus } from '../common/enums/publication-status.enum.js';
 import { slugify } from '../common/utils/slugify.js';
 import { canEditContent, getRequiredPermission } from '../common/workflow/publication-workflow.js';
-import { MediaKind, MediaVisibility } from '../media/enums/media.enums.js';
+import { MediaKind } from '../media/enums/media.enums.js';
 import { MediaService } from '../media/media.service.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
 import { BROCHURE_PERMISSIONS } from './brochure.permissions.js';
@@ -216,22 +216,7 @@ export class BrochuresService {
     return brochure;
   }
 
-  /**
-   * Un fichier est public si et seulement si au moins une brochure publiée l'utilise.
-   * Recalculé à partir des données réelles après chaque changement.
-   */
-  private async refreshMediaVisibility(ids: Array<number | null | undefined>): Promise<void> {
-    for (const mediaId of new Set(ids.filter((v): v is number => !!v))) {
-      const usedByPublished = await this.repo
-        .createQueryBuilder('b')
-        .where('b.status = :status', { status: PublicationStatus.PUBLISHED })
-        .andWhere('(b.fileId = :mediaId OR b.coverId = :mediaId)', { mediaId })
-        .getCount();
-
-      await this.media.setVisibility(
-        mediaId,
-        usedByPublished > 0 ? MediaVisibility.PUBLIC : MediaVisibility.PRIVATE,
-      );
-    }
+  private refreshMediaVisibility(ids: Array<number | null | undefined>): Promise<void> {
+    return this.media.refreshVisibility(ids);
   }
 }

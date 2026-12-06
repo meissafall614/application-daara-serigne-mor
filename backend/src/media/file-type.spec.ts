@@ -14,7 +14,16 @@ describe('detectFileType', () => {
     expect(detectFileType(Buffer.from('RIFF\0\0\0\0WEBPVP8 '))?.mime).toBe('image/webp');
   });
 
-  it('refuse le texte, le HTML et le SVG, même renommés en .pdf', () => {
+  it('reconnaît MP4 et WebM', () => {
+    expect(detectFileType(Buffer.from('\0\0\0\x18ftypisom\0\0\x02\0'))?.mime).toBe('video/mp4');
+    expect(detectFileType(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x01]))?.mime).toBe('video/webm');
+  });
+
+  it('refuse une image HEIC (signature ftyp, marque non vidéo)', () => {
+    expect(detectFileType(Buffer.from('\0\0\0\x18ftypheic\0\0\0\0'))).toBeNull();
+  });
+
+  it('refuse le texte, le HTML et le SVG, même renommés', () => {
     expect(detectFileType(Buffer.from('<html><script>alert(1)</script>'))).toBeNull();
     expect(detectFileType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBeNull();
     expect(detectFileType(Buffer.from('bonjour'))).toBeNull();

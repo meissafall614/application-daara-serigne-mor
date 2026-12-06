@@ -66,3 +66,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - `GET /prayer-schedules/current` : calendrier publié dont la période contient la date du jour (fuseau `APP_TIMEZONE`, Africa/Dakar) ; 404 sinon.
 - `GET /prayer-schedules?scope=all|past|upcoming` : historique des calendriers publiés.
 - Deux calendriers publiés ne peuvent pas se chevaucher (409). Le compte à rebours « prochaine prière » est calculé par l'application mobile à partir des horaires.
+
+## Vidéos et biographie
+
+- Téléversements via un dossier temporaire (jamais en mémoire) : PDF ≤ 25 Mo, image ≤ 5 Mo, vidéo MP4/WebM ≤ 200 Mo. Type détecté par octets magiques.
+- `GET /files/:id` prend en charge l'en-tête Range (206, 416) : lecture vidéo progressive et reprise.
+- Vidéo = fichier hébergé (`source=upload`) ou lien externe (`source=external`) limité à YouTube, Vimeo et Facebook en https. L'API calcule `embedUrl` et la miniature YouTube.
+- Visibilité des fichiers : un fichier est public si et seulement si un contenu publié le référence (`media/media-usage.ts`). Tout nouveau contenu avec image doit y ajouter sa colonne.
+- L'éditeur publie lui-même les vidéos (`video:publish`), mais pas la biographie : les textes historiques et religieux passent par une validation. Réordonner la biographie exige `biography:publish`.
+- Biographie : titres et textes en JSON `{fr, ar, wo}`, texte brut ou Markdown (pas de HTML), colonne `deleted_at` ajoutée aux sections (suppression logique).

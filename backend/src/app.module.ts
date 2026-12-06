@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
+import { BiographyModule } from './biography/biography.module.js';
 import { BrochuresModule } from './brochures/brochures.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { buildDataSourceOptions } from './config/database.config.js';
@@ -16,6 +17,7 @@ import { PermissionsModule } from './permissions/permissions.module.js';
 import { PrayerSchedulesModule } from './prayer-schedules/prayer-schedules.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { UsersModule } from './users/users.module.js';
+import { VideosModule } from './videos/videos.module.js';
 
 @Module({
   imports: [
@@ -48,6 +50,8 @@ import { UsersModule } from './users/users.module.js';
     CategoriesModule,
     BrochuresModule,
     PrayerSchedulesModule,
+    VideosModule,
+    BiographyModule,
   ],
   providers: [
     // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions
