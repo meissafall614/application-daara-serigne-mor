@@ -15,9 +15,6 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nes
 import type { Response } from 'express';
 import { diskStorage } from 'multer';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthUser } from '../auth/types/auth.types.js';
 import { RequirePermissions } from '../permissions/decorators/require-permissions.decorator.js';
@@ -25,10 +22,7 @@ import { PermissionCode } from '../permissions/permission-code.enum.js';
 import { MediaResponse, toMediaResponse } from './dto/media-response.dto.js';
 import { MAX_UPLOAD_BYTES } from './file-type.js';
 import { MediaService } from './media.service.js';
-
-// Les téléversements transitent par un dossier temporaire, pas par la mémoire.
-const TMP_DIR = join(tmpdir(), 'daara-uploads');
-mkdirSync(TMP_DIR, { recursive: true });
+import { UPLOAD_TMP_DIR } from './upload-tmp.js';
 
 @ApiTags('Media')
 @ApiBearerAuth()
@@ -48,7 +42,7 @@ export class MediaController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: TMP_DIR,
+        destination: UPLOAD_TMP_DIR,
         filename: (_req, _file, cb) => cb(null, randomUUID()),
       }),
       limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },

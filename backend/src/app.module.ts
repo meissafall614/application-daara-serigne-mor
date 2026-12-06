@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { BiographyModule } from './biography/biography.module.js';
@@ -10,7 +12,9 @@ import { BrochuresModule } from './brochures/brochures.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { buildDataSourceOptions } from './config/database.config.js';
 import { envValidationSchema } from './config/env.validation.js';
+import { EventsModule } from './events/events.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MaintenanceModule } from './maintenance/maintenance.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PermissionsGuard } from './permissions/guards/permissions.guard.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
@@ -41,6 +45,7 @@ import { VideosModule } from './videos/videos.module.js';
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    ScheduleModule.forRoot(),
     HealthModule,
     PermissionsModule,
     RolesModule,
@@ -52,6 +57,9 @@ import { VideosModule } from './videos/videos.module.js';
     PrayerSchedulesModule,
     VideosModule,
     BiographyModule,
+    EventsModule,
+    AnnouncementsModule,
+    MaintenanceModule,
   ],
   providers: [
     // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions

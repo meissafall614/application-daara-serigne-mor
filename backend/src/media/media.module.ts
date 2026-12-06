@@ -10,6 +10,6 @@ import { StorageService } from './storage.service.js';
   imports: [TypeOrmModule.forFeature([MediaFile])],
   controllers: [MediaController, FilesController],
   providers: [MediaService, StorageService],
-  exports: [MediaService, TypeOrmModule],
+  exports: [MediaService, StorageService, TypeOrmModule],
 })
 export class MediaModule {}

@@ -14,9 +14,9 @@
 - [x] Étape 7 : rôles et permissions + guards
 - [x] Étape 8 : catégories et brochures + upload PDF
 - [x] Étape 9 : horaires de prières
-- [ ] Étape 10 : vidéos, biographie, événements, annonces
+- [x] Étape 10 : vidéos, biographie, événements, annonces
   - [x] Partie A : fichiers volumineux, vidéos, biographie
-  - [ ] Partie B : événements, annonces, tâches planifiées, nettoyage des orphelins
+  - [x] Partie B : événements, annonces, tâches planifiées, nettoyage des orphelins
 - [ ] Étape 11 : favoris, préférences, notifications
 
 ## Phase 4 — Application mobile

@@ -75,3 +75,13 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Visibilité des fichiers : un fichier est public si et seulement si un contenu publié le référence (`media/media-usage.ts`). Tout nouveau contenu avec image doit y ajouter sa colonne.
 - L'éditeur publie lui-même les vidéos (`video:publish`), mais pas la biographie : les textes historiques et religieux passent par une validation. Réordonner la biographie exige `biography:publish`.
 - Biographie : titres et textes en JSON `{fr, ar, wo}`, texte brut ou Markdown (pas de HTML), colonne `deleted_at` ajoutée aux sections (suppression logique).
+
+## Événements, annonces et tâches planifiées
+
+- Un événement a deux statuts : `status` (publication, workflow habituel) et `eventStatus` (temporel : upcoming, ongoing, finished, cancelled).
+- `eventStatus` est calculé d'après `starts_at` / `ends_at` (UTC) : à chaque modification de dates, et chaque minute par `EventStatusScheduler` (aussi au démarrage). Sans `ends_at`, durée supposée de 3 heures. Seule l'annulation est manuelle (`PATCH /events/:id/cancellation`, droit de publier requis, événement publié uniquement).
+- Les dates sont envoyées avec un fuseau explicite (ISO 8601 avec Z ou ±hh:mm).
+- Annonces : épinglées en tête, `expires_at` facultatif évalué à chaque lecture (aucune tâche). Épingler exige `announcement:publish`.
+- Nettoyage quotidien (03:30 fichiers, 03:45 jetons, Africa/Dakar), délai de grâce `MAINTENANCE_ORPHAN_GRACE_HOURS` (24 h) : enregistrements de fichiers sans contenu, fichiers disque sans enregistrement (noms générés uniquement), fichiers temporaires > 2 h, jetons de rafraîchissement expirés. Lancement manuel : `npm run maintenance`.
+- Un nouveau contenu qui référence un fichier doit ajouter sa colonne dans `media/media-usage.ts` (PUBLISHED_USAGES si le contenu est publiable), sinon son fichier serait supprimé comme orphelin.
+- Une seule instance du serveur est supposée : plusieurs instances exécuteraient les tâches en double (sans danger ici, les opérations sont idempotentes).
