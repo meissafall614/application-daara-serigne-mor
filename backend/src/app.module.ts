@@ -13,6 +13,7 @@ import { HealthModule } from './health/health.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PermissionsGuard } from './permissions/guards/permissions.guard.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
+import { PrayerSchedulesModule } from './prayer-schedules/prayer-schedules.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -46,6 +47,7 @@ import { UsersModule } from './users/users.module.js';
     MediaModule,
     CategoriesModule,
     BrochuresModule,
+    PrayerSchedulesModule,
   ],
   providers: [
     // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions

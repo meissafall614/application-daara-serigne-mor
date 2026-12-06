@@ -58,3 +58,11 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - URLs publiques : `GET /files/:id` (lecture), `GET /brochures/:id/download` (téléchargement + compteur).
 - Workflow : draft → pending_review → published → archived. Soumettre : `*:update` ; publier ou dépublier : `*:publish` ; archiver : `*:delete`. Un contenu publié ou archivé ne se modifie qu'avec `*:publish`.
 - Recherche de brochures par `LIKE` sur le titre (le catalogue reste petit) plutôt que FULLTEXT.
+
+## Horaires de prières
+
+- Un calendrier = une période (début, fin) + six horaires fixes (Fajar, Sobha, Tisbar, Takoussane, Timis, Gué), saisis à la main, jamais calculés.
+- Les six horaires sont obligatoires et doivent suivre l'ordre chronologique de la journée.
+- `GET /prayer-schedules/current` : calendrier publié dont la période contient la date du jour (fuseau `APP_TIMEZONE`, Africa/Dakar) ; 404 sinon.
+- `GET /prayer-schedules?scope=all|past|upcoming` : historique des calendriers publiés.
+- Deux calendriers publiés ne peuvent pas se chevaucher (409). Le compte à rebours « prochaine prière » est calculé par l'application mobile à partir des horaires.

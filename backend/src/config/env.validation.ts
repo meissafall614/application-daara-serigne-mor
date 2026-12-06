@@ -18,4 +18,5 @@ export const envValidationSchema = Joi.object({
   JWT_ACCESS_TTL: Joi.string().default('15m'),
   JWT_REFRESH_TTL: Joi.string().default('7d'),
   UPLOADS_DIR: Joi.string().default('./uploads'),
+  APP_TIMEZONE: Joi.string().default('Africa/Dakar'),
 });

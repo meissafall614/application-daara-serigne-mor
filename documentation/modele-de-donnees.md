@@ -189,7 +189,7 @@ Index : (`status`, `published_at`), (`category_id`), FULLTEXT (`title`).
 | created_by | FK users | |
 | created_at, updated_at | | |
 
-Règles : deux calendriers `published` ne peuvent pas se chevaucher (contrôlé dans le service). Le calendrier courant = celui dont la période contient la date du jour. Publier un nouveau calendrier archive l'ancien. Rien n'est calculé automatiquement.
+Règles : deux calendriers `published` ne peuvent pas se chevaucher (contrôlé dans le service). Le calendrier courant = celui dont la période contient la date du jour. Un calendrier publié dont la période est terminée reste consultable dans l'historique ; un archivage explicite le retire de l'application. Publier un calendrier qui chevauche un autre calendrier publié est refusé (409). Rien n'est calculé automatiquement.
 
 ### prayer_times
 | Colonne | Type | Notes |
