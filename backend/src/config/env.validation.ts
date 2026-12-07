@@ -20,4 +20,6 @@ export const envValidationSchema = Joi.object({
   UPLOADS_DIR: Joi.string().default('./uploads'),
   APP_TIMEZONE: Joi.string().default('Africa/Dakar'),
   MAINTENANCE_ORPHAN_GRACE_HOURS: Joi.number().min(0).default(24),
+  PUSH_ENABLED: Joi.boolean().default(true),
+  EXPO_ACCESS_TOKEN: Joi.string().allow('').optional(),
 });

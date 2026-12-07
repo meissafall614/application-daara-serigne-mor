@@ -246,3 +246,9 @@ Le cahier liste 16 tables. Cinq s'y ajoutent pour couvrir des fonctionnalités q
 - Rôles `member`, `editor`, `admin` et leurs permissions.
 - Catégories de brochures (15) et de vidéos (6).
 - Un compte administrateur initial, créé par script à partir de variables d'environnement.
+
+## Ajustements de l'étape 11
+
+- `view_history` : une ligne par contenu consulté (index unique), la date `viewed_at` est mise à jour ; 200 entrées maximum par utilisateur.
+- `notifications` : colonnes ajoutées `push_recipients`, `push_failures` (résultat de l'envoi) et `sent_at` (renseignée une fois le push envoyé).
+- `user_preferences` : `prayer_reminder_minutes = 0` signifie « aucun rappel » ; les rappels sont programmés localement par l'application.

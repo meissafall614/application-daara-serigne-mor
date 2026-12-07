@@ -6,12 +6,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
 import type { AuthUser } from '../auth/types/auth.types.js';
 import { Paginated } from '../common/dto/paginated.js';
 import { PublicationStatus } from '../common/enums/publication-status.enum.js';
+import { CONTENT_PUBLISHED, ContentPublishedEvent } from '../common/events/content-events.js';
 import { todayIn } from '../common/utils/today.js';
 import { canEditContent, getRequiredPermission } from '../common/workflow/publication-workflow.js';
 import { PermissionsService } from '../permissions/permissions.service.js';
@@ -41,6 +43,7 @@ export class PrayerSchedulesService {
     @InjectRepository(PrayerSchedule) private readonly repo: Repository<PrayerSchedule>,
     private readonly dataSource: DataSource,
     private readonly permissions: PermissionsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     this.timezone = config.get<string>('APP_TIMEZONE', 'Africa/Dakar');
   }
@@ -211,6 +214,14 @@ export class PrayerSchedulesService {
     }
 
     await this.repo.update({ id }, changes);
+    if (dto.status === PublicationStatus.PUBLISHED && dto.notify !== false) {
+      const published: ContentPublishedEvent = {
+        type: 'prayer_schedule',
+        id,
+        title: { fr: schedule.title },
+      };
+      this.eventEmitter.emit(CONTENT_PUBLISHED, published);
+    }
     return this.getStaff(id);
   }
 

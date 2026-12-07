@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnnouncementsModule } from './announcements/announcements.module.js';
+import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { BiographyModule } from './biography/biography.module.js';
@@ -13,12 +15,16 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { buildDataSourceOptions } from './config/database.config.js';
 import { envValidationSchema } from './config/env.validation.js';
 import { EventsModule } from './events/events.module.js';
+import { FavoritesModule } from './favorites/favorites.module.js';
 import { HealthModule } from './health/health.module.js';
+import { HistoryModule } from './history/history.module.js';
 import { MaintenanceModule } from './maintenance/maintenance.module.js';
 import { MediaModule } from './media/media.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { PermissionsGuard } from './permissions/guards/permissions.guard.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
 import { PrayerSchedulesModule } from './prayer-schedules/prayer-schedules.module.js';
+import { PreferencesModule } from './preferences/preferences.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { UsersModule } from './users/users.module.js';
 import { VideosModule } from './videos/videos.module.js';
@@ -46,6 +52,7 @@ import { VideosModule } from './videos/videos.module.js';
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     ScheduleModule.forRoot(),
+    EventEmitterModule.forRoot(),
     HealthModule,
     PermissionsModule,
     RolesModule,
@@ -60,6 +67,11 @@ import { VideosModule } from './videos/videos.module.js';
     EventsModule,
     AnnouncementsModule,
     MaintenanceModule,
+    FavoritesModule,
+    HistoryModule,
+    PreferencesModule,
+    NotificationsModule,
+    AuditModule,
   ],
   providers: [
     // Ordre d'exécution : 1) débit, 2) authentification, 3) permissions

@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
@@ -13,6 +14,7 @@ import { ChangeStatusDto } from '../common/dto/change-status.dto.js';
 import { Paginated } from '../common/dto/paginated.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 import { PublicationStatus } from '../common/enums/publication-status.enum.js';
+import { CONTENT_PUBLISHED, ContentPublishedEvent } from '../common/events/content-events.js';
 import type { LocalizedText } from '../common/types/localized-text.js';
 import { canEditContent, getRequiredPermission } from '../common/workflow/publication-workflow.js';
 import { PermissionCode } from '../permissions/permission-code.enum.js';
@@ -38,6 +40,7 @@ export class AnnouncementsService {
   constructor(
     @InjectRepository(Announcement) private readonly repo: Repository<Announcement>,
     private readonly permissions: PermissionsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   // ------------------------------------------------------------ lecture publique
@@ -158,6 +161,14 @@ export class AnnouncementsService {
     }
 
     await this.repo.update({ id }, changes);
+    if (dto.status === PublicationStatus.PUBLISHED && dto.notify !== false) {
+      const published: ContentPublishedEvent = {
+        type: 'announcement',
+        id,
+        title: announcement.title,
+      };
+      this.eventEmitter.emit(CONTENT_PUBLISHED, published);
+    }
     return this.getStaff(id);
   }
 

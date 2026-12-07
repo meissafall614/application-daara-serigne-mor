@@ -85,3 +85,14 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Nettoyage quotidien (03:30 fichiers, 03:45 jetons, Africa/Dakar), délai de grâce `MAINTENANCE_ORPHAN_GRACE_HOURS` (24 h) : enregistrements de fichiers sans contenu, fichiers disque sans enregistrement (noms générés uniquement), fichiers temporaires > 2 h, jetons de rafraîchissement expirés. Lancement manuel : `npm run maintenance`.
 - Un nouveau contenu qui référence un fichier doit ajouter sa colonne dans `media/media-usage.ts` (PUBLISHED_USAGES si le contenu est publiable), sinon son fichier serait supprimé comme orphelin.
 - Une seule instance du serveur est supposée : plusieurs instances exécuteraient les tâches en double (sans danger ici, les opérations sont idempotentes).
+
+## Favoris, historique, notifications, audit
+
+- Favoris et historique renvoient le contenu dans le format public ; un contenu dépublié reste listé avec `available: false`.
+- Notifications : une ligne dans `notifications` = boîte de réception + base du push. Audiences : all (appareils anonymes compris), members, role, user. Texte localisé par appareil (fr, ar, repli fr).
+- Envoi automatique par événement interne (`content.published`, `content.event-cancelled`) émis par les services de contenu ; dédoublonné sur 24 h ; `notify: false` pour publier sans notifier.
+- Push : API Expo (`PUSH_ENABLED`, `EXPO_ACCESS_TOKEN`), lots de 100, jetons `DeviceNotRegistered` supprimés. Les préférences de l'utilisateur filtrent le push, pas la boîte de réception.
+- Les appareils s'enregistrent à chaque lancement (`POST /devices`, authentification facultative). Un visiteur détache le jeton du compte précédent.
+- Les rappels d'événements et de prières sont des notifications locales de l'application, pas des envois serveur.
+- Journal d'activité : intercepteur global sur POST/PUT/PATCH/DELETE réussis avec auteur connu, noms de champs et valeurs sûres uniquement. `@SkipAudit()` exclut les actions personnelles. Les connexions échouées ne sont pas journalisées. Derrière un reverse proxy, activer `app.set('trust proxy', 1)` pour enregistrer la vraie adresse IP.
+- Nettoyage : notifications > 180 jours, appareils inactifs > 270 jours (03:50).

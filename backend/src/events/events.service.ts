@@ -6,6 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
@@ -13,6 +14,11 @@ import type { AuthUser } from '../auth/types/auth.types.js';
 import { StatusOnlyDto } from '../common/dto/change-status.dto.js';
 import { Paginated } from '../common/dto/paginated.js';
 import { PublicationStatus } from '../common/enums/publication-status.enum.js';
+import {
+  CONTENT_EVENT_CANCELLED,
+  CONTENT_PUBLISHED,
+  ContentPublishedEvent,
+} from '../common/events/content-events.js';
 import type { LocalizedText } from '../common/types/localized-text.js';
 import { canEditContent, getRequiredPermission } from '../common/workflow/publication-workflow.js';
 import { MediaKind } from '../media/enums/media.enums.js';
@@ -57,6 +63,7 @@ export class EventsService {
     @InjectRepository(CalendarEvent) private readonly repo: Repository<CalendarEvent>,
     private readonly media: MediaService,
     private readonly permissions: PermissionsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   // ------------------------------------------------------------ tâche planifiée
@@ -241,6 +248,10 @@ export class EventsService {
 
     await this.repo.update({ id }, { status: dto.status });
     await this.media.refreshVisibility([event.posterId]);
+    if (dto.status === PublicationStatus.PUBLISHED && dto.notify !== false) {
+      const published: ContentPublishedEvent = { type: 'event', id, title: event.title };
+      this.eventEmitter.emit(CONTENT_PUBLISHED, published);
+    }
     return this.getStaff(id);
   }
 
@@ -256,6 +267,10 @@ export class EventsService {
       : computeEventStatus(event.startsAt, event.endsAt, new Date());
 
     await this.repo.update({ id }, { eventStatus });
+    if (cancelled) {
+      const payload: ContentPublishedEvent = { type: 'event', id, title: event.title };
+      this.eventEmitter.emit(CONTENT_EVENT_CANCELLED, payload);
+    }
     return this.getStaff(id);
   }
 

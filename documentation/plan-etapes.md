@@ -17,7 +17,7 @@
 - [x] Étape 10 : vidéos, biographie, événements, annonces
   - [x] Partie A : fichiers volumineux, vidéos, biographie
   - [x] Partie B : événements, annonces, tâches planifiées, nettoyage des orphelins
-- [ ] Étape 11 : favoris, préférences, notifications
+- [x] Étape 11 : favoris, préférences, notifications, journal d'activité
 
 ## Phase 4 — Application mobile
 - [ ] Étape 12 : thème, composants UI, navigation

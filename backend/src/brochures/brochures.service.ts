@@ -1,11 +1,5 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  StreamableFile,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, StreamableFile, BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
@@ -14,6 +8,7 @@ import { CategoriesService } from '../categories/categories.service.js';
 import { CategoryType } from '../categories/enums/category-type.enum.js';
 import { Paginated } from '../common/dto/paginated.js';
 import { PublicationStatus } from '../common/enums/publication-status.enum.js';
+import { CONTENT_PUBLISHED, ContentPublishedEvent } from '../common/events/content-events.js';
 import { slugify } from '../common/utils/slugify.js';
 import { canEditContent, getRequiredPermission } from '../common/workflow/publication-workflow.js';
 import { MediaKind } from '../media/enums/media.enums.js';
@@ -37,6 +32,7 @@ export class BrochuresService {
     private readonly categories: CategoriesService,
     private readonly media: MediaService,
     private readonly permissions: PermissionsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   // ------------------------------------------------------------ lecture publique
@@ -172,6 +168,14 @@ export class BrochuresService {
 
     await this.repo.update({ id }, changes);
     await this.refreshMediaVisibility([brochure.fileId, brochure.coverId]);
+    if (dto.status === PublicationStatus.PUBLISHED && dto.notify !== false) {
+      const published: ContentPublishedEvent = {
+        type: 'brochure',
+        id,
+        title: { fr: brochure.title, ar: brochure.title },
+      };
+      this.eventEmitter.emit(CONTENT_PUBLISHED, published);
+    }
     return this.getStaff(id);
   }
 

@@ -42,9 +42,15 @@ export class MaintenanceService {
     await this.safely('nettoyage des jetons', () => this.cleanupExpiredTokens());
   }
 
+  @Cron('0 50 3 * * *', { name: 'cleanup-notifications', timeZone: 'Africa/Dakar' })
+  async scheduledNotificationCleanup() {
+    await this.safely('nettoyage des notifications', () => this.cleanupNotificationsAndDevices());
+  }
+
   async runAll(): Promise<void> {
     await this.cleanupFiles();
     await this.cleanupExpiredTokens();
+    await this.cleanupNotificationsAndDevices();
   }
 
   async cleanupFiles(): Promise<void> {
@@ -62,6 +68,28 @@ export class MaintenanceService {
     const count = result.affected ?? 0;
     this.logger.log(`Jetons de rafraîchissement expirés supprimés : ${count}`);
     return count;
+  }
+
+  /**
+   * Notifications de plus de 180 jours (la boîte de réception n'en affiche que 90)
+   * et appareils jamais revus depuis 270 jours (application sans doute désinstallée :
+   * l'application doit donc s'enregistrer à chaque lancement).
+   */
+  async cleanupNotificationsAndDevices(): Promise<void> {
+    const notificationsCutoff = new Date(Date.now() - 180 * 86_400_000);
+    const devicesCutoff = new Date(Date.now() - 270 * 86_400_000);
+
+    const notifications: { affectedRows?: number } = await this.dataSource.query(
+      'DELETE FROM notifications WHERE created_at < ?',
+      [notificationsCutoff],
+    );
+    const devices: { affectedRows?: number } = await this.dataSource.query(
+      'DELETE FROM device_tokens WHERE last_seen_at < ?',
+      [devicesCutoff],
+    );
+    this.logger.log(
+      `Notifications supprimées : ${notifications.affectedRows ?? 0}, appareils inactifs supprimés : ${devices.affectedRows ?? 0}`,
+    );
   }
 
   // ------------------------------------------------------------ privé

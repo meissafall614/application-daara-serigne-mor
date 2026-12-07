@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { SkipAudit } from '../audit/decorators/skip-audit.decorator.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
@@ -36,6 +37,7 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
+  @SkipAudit()
   @Public()
   @Throttle(STRICT)
   @HttpCode(200)
@@ -45,6 +47,7 @@ export class AuthController {
     return this.auth.refresh(dto.refreshToken);
   }
 
+  @SkipAudit()
   @Public()
   @HttpCode(204)
   @Post('logout')
