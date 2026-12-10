@@ -20,7 +20,7 @@
 - [x] Étape 11 : favoris, préférences, notifications, journal d'activité
 
 ## Phase 4 — Application mobile
-- [ ] Étape 12 : thème, composants UI, navigation
+- [x] Étape 12 : thème, composants UI, navigation
 - [ ] Étape 13 : accueil, bibliothèque, lecteur PDF
 - [ ] Étape 14 : horaires, vidéothèque, biographie, événements
 - [ ] Étape 15 : connexion, inscription, profil, favoris

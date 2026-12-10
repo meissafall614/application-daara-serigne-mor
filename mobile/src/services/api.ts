@@ -1,26 +1,31 @@
-import i18n from '@/i18n';
+import { ApiError, request, RequestOptions } from './http';
+import { getAccessTokenSync, getValidAccessToken, refreshAccessToken } from './tokens';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+export { ApiError } from './http';
 
-export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
+export interface ApiInit extends Omit<RequestOptions, 'token'> {
+  /** false : n'envoie jamais de jeton (connexion, inscription, déconnexion). */
+  auth?: boolean;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'Accept-Language': i18n.language,
-      ...(init.headers ?? {}),
-    },
-  });
+/**
+ * Appel d'API avec session : jeton ajouté s'il existe, renouvelé avant expiration,
+ * et rejoué une seule fois après un 401.
+ */
+export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<T> {
+  const { auth = true, ...options } = init;
+  const token = auth ? await getValidAccessToken() : null;
 
-  if (!response.ok) {
-    throw new ApiError(response.status, await response.text());
+  try {
+    return await request<T>(path, { ...options, token });
+  } catch (error) {
+    if (!(auth && token && error instanceof ApiError && error.status === 401)) throw error;
+
+    // Un autre appel a peut-être déjà renouvelé le jeton pendant que celui-ci était en vol.
+    const current = getAccessTokenSync();
+    const retryToken = current && current !== token ? current : await refreshAccessToken();
+    if (!retryToken) throw error;
+
+    return request<T>(path, { ...options, token: retryToken });
   }
-  return (await response.json()) as T;
 }

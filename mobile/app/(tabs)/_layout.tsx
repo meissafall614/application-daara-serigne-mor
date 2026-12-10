@@ -1,23 +1,30 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
+import { useAuthStore } from '@/store/auth.store';
 import { colors, getFontFamily } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const icon =
   (active: IconName, inactive: IconName) =>
-  ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) => (
-    <Ionicons
-      name={focused ? active : inactive}
-      size={size}
-      color={typeof color === 'number' || color == null ? undefined : color}
-    />
-  );
+  ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) =>
+    (
+      <Ionicons
+        name={focused ? active : inactive}
+        size={size}
+        color={typeof color === 'string' ? color : colors.textSecondary}
+      />
+    );
 
 export default function TabsLayout() {
   const { t, i18n } = useTranslation();
+  const status = useAuthStore((state) => state.status);
+  const welcomeSeen = useAuthStore((state) => state.welcomeSeen);
+
+  // Premier lancement : écran de bienvenue (connexion, inscription ou mode visiteur)
+  if (!welcomeSeen && status !== 'authenticated') return <Redirect href="/welcome" />;
 
   return (
     <Tabs

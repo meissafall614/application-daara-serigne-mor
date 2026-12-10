@@ -96,3 +96,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Les rappels d'événements et de prières sont des notifications locales de l'application, pas des envois serveur.
 - Journal d'activité : intercepteur global sur POST/PUT/PATCH/DELETE réussis avec auteur connu, noms de champs et valeurs sûres uniquement. `@SkipAudit()` exclut les actions personnelles. Les connexions échouées ne sont pas journalisées. Derrière un reverse proxy, activer `app.set('trust proxy', 1)` pour enregistrer la vraie adresse IP.
 - Nettoyage : notifications > 180 jours, appareils inactifs > 270 jours (03:50).
+
+## Application mobile : session et composants
+
+- Jetons dans `expo-secure-store` (jamais `AsyncStorage`). Profil en cache pour démarrer sans réseau ; la validation se fait en arrière-plan.
+- `apiFetch` : jeton ajouté s'il existe, renouvelé avant expiration (marge de 30 s) et rejoué une fois après un 401. Le rafraîchissement est **partagé** entre appels simultanés (le serveur révoque toutes les sessions si un ancien jeton de rafraîchissement est rejoué).
+- Seul un refus du serveur (401/403) sur le rafraîchissement vide la session ; une panne réseau ne déconnecte jamais.
+- Premier lancement : écran de bienvenue (`/welcome`) ; le choix « sans compte » est mémorisé. La redirection se fait dans `app/(tabs)/_layout.tsx`.
+- Composants : `components/ui` (boutons, champs, en-têtes, états) et `components/cards` (BrochureCard, VideoCard, EventCard, PrayerCard). Tous gèrent le RTL (`start`/`end`, chevrons directionnels). `app/components-gallery.tsx` (développement uniquement) les présente et teste la session.
+- Les URLs renvoyées par l'API sont relatives à sa racine : `mediaUrl()` les préfixe.
