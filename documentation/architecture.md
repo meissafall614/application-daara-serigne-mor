@@ -105,3 +105,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Premier lancement : écran de bienvenue (`/welcome`) ; le choix « sans compte » est mémorisé. La redirection se fait dans `app/(tabs)/_layout.tsx`.
 - Composants : `components/ui` (boutons, champs, en-têtes, états) et `components/cards` (BrochureCard, VideoCard, EventCard, PrayerCard). Tous gèrent le RTL (`start`/`end`, chevrons directionnels). `app/components-gallery.tsx` (développement uniquement) les présente et teste la session.
 - Les URLs renvoyées par l'API sont relatives à sa racine : `mediaUrl()` les préfixe.
+
+## Accueil, bibliothèque et lecture hors connexion (mobile)
+
+- Accueil : chaque section a sa propre requête (clé `['home', …]`), son état de chargement et d'erreur ; une section vide est masquée. Tirer vers le bas rafraîchit toutes les clés `home`.
+- Prochaine prière : `features/prayers/next-prayer.ts` (logique pure testée), heure de Dakar via `utils/dakar-time.ts`. Après la dernière prière, la suivante est celle de demain seulement si le calendrier couvre demain ; sinon rien n'est inventé.
+- Bibliothèque : requête infinie (20 par page), recherche différée de 400 ms, catégories et langue passées au serveur.
+- Téléchargements : PDF et couverture dans `Paths.document/brochures` (stockage permanent), métadonnées persistées dans AsyncStorage (`downloads.v1`) avec une copie de la brochure. Un document téléchargé est toujours lu depuis le téléphone ; le détail et le lecteur fonctionnent sans réseau.
+- Lecteur : `react-native-pdf` (module natif, development build). Dans Expo Go, repli vers « ouvrir avec une autre application ».
+- Partage : titre + lien public `/files/:id` du PDF.

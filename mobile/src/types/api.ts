@@ -98,3 +98,23 @@ export interface PrayerScheduleItem {
   publishedAt: string | null;
   times: PrayerTimeItem[];
 }
+
+export interface CategoryItem {
+  id: number;
+  type: 'brochure' | 'video';
+  slug: string;
+  name: LocalizedText;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface AnnouncementItem {
+  id: number;
+  title: LocalizedText;
+  body: LocalizedText;
+  isPinned: boolean;
+  publishedAt: string | null;
+  expiresAt: string | null;
+}
+
+export type FavoriteIds = Record<'brochure' | 'video' | 'event', number[]>;

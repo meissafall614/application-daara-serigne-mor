@@ -16,6 +16,10 @@ export function formatDate(iso: string | null | undefined, language: string): st
   return format(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric' }, language);
 }
 
+/** « vendredi 4 décembre 2026 » */
+export const formatLongDate = (date: Date, language: string) =>
+  format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, language);
+
 export const formatDay = (date: Date, language: string) =>
   format(date, { day: '2-digit' }, language);
 
@@ -33,4 +37,17 @@ export function formatDuration(totalSeconds: number | null | undefined): string 
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = Math.floor(totalSeconds % 60);
   return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
+}
+
+/** 1536 → "1.5 Ko" ; 5242880 → "5.0 Mo" */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} o`;
+  const units = ['Ko', 'Mo', 'Go'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }

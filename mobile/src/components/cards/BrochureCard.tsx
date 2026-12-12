@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
@@ -16,6 +17,8 @@ type Props = {
   onPress?: () => void;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
+  /** Remplace le bouton de favori en fin de ligne (variante row). */
+  trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -25,6 +28,7 @@ export function BrochureCard({
   onPress,
   isFavorite = false,
   onToggleFavorite,
+  trailing,
   style,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -48,7 +52,8 @@ export function BrochureCard({
             </AppText>
           ) : null}
         </View>
-        {onToggleFavorite && <FavoriteButton active={isFavorite} onPress={onToggleFavorite} />}
+        {trailing ??
+          (onToggleFavorite ? <FavoriteButton active={isFavorite} onPress={onToggleFavorite} /> : null)}
       </Card>
     );
   }
