@@ -23,7 +23,7 @@
 - [x] Étape 12 : thème, composants UI, navigation
 - [x] Étape 13 : accueil, bibliothèque, lecteur PDF
 - [x] Étape 14 : horaires, vidéothèque, biographie, événements
-- [ ] Étape 15 : connexion, inscription, profil, favoris
+- [x] Étape 15 : connexion, inscription, profil, favoris, paramètres, notifications
 
 ## Phase 5 — Back-office
 - [ ] Étape 16 : authentification admin et tableau de bord

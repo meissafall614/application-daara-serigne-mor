@@ -19,3 +19,12 @@ export function authErrorMessage(error: unknown, t: TFunction): string {
   }
   return errorMessage(error, t);
 }
+
+/** Changement de mot de passe et suppression de compte : le 403 signifie « mot de passe incorrect ». */
+export function accountErrorMessage(error: unknown, t: TFunction): string {
+  if (error instanceof ApiError) {
+    if (error.status === 403) return t('account.errors.wrongPassword');
+    if (error.status === 400) return t('account.errors.samePassword');
+  }
+  return errorMessage(error, t);
+}

@@ -46,7 +46,7 @@ export function useFavorites(type: FavoriteType) {
     onError: (_error, _variables, context) => {
       if (context?.previous) queryClient.setQueryData(IDS_KEY, context.previous);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: IDS_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['favorites'] }),
   });
 
   const favorites = useMemo(() => new Set(ids.data?.[type] ?? []), [ids.data, type]);

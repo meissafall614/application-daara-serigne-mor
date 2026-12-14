@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { SkipAudit } from '../audit/decorators/skip-audit.decorator.js';
@@ -6,6 +6,7 @@ import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 import { Public } from './decorators/public.decorator.js';
+import { ChangePasswordDto, DeleteAccountDto, UpdateProfileDto } from './dto/account.dto.js';
 import { AuthResponseDto, AuthTokensDto } from './dto/auth-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
@@ -61,5 +62,33 @@ export class AuthController {
   @ApiOperation({ summary: "Profil de l'utilisateur connecté" })
   me(@CurrentUser() user: AuthUser): Promise<UserResponseDto> {
     return this.auth.me(user.id);
+  }
+
+  @SkipAudit()
+  @ApiBearerAuth()
+  @Patch('me')
+  @ApiOperation({ summary: 'Modifier mon nom' })
+  updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto): Promise<UserResponseDto> {
+    return this.auth.updateProfile(user.id, dto);
+  }
+
+  @SkipAudit()
+  @ApiBearerAuth()
+  @Throttle(STRICT)
+  @HttpCode(200)
+  @Post('change-password')
+  @ApiOperation({ summary: 'Changer mon mot de passe (déconnecte les autres appareils)' })
+  changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto): Promise<AuthTokensDto> {
+    return this.auth.changePassword(user.id, dto);
+  }
+
+  @SkipAudit()
+  @ApiBearerAuth()
+  @Throttle(STRICT)
+  @HttpCode(204)
+  @Post('delete-account')
+  @ApiOperation({ summary: 'Supprimer mon compte (membres uniquement, mot de passe exigé)' })
+  async deleteAccount(@CurrentUser() user: AuthUser, @Body() dto: DeleteAccountDto): Promise<void> {
+    await this.auth.deleteAccount(user.id, dto.password);
   }
 }

@@ -123,3 +123,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Rappels d'événements : notifications locales (`expo-notifications`), un rappel par événement, délais 1 j / 3 h / 1 h / 30 min, persistés dans AsyncStorage (`event-reminders.v1`) et reprogrammés si la date de l'événement change.
 - Toucher une notification (locale ou serveur) ouvre l'écran indiqué par `{screen, id}` (`features/notifications/routing.ts`), y compris à froid.
 - Favoris : `useFavorites(type)` pour brochures, vidéos et événements.
+
+## Profil, paramètres et notifications (mobile)
+
+- Compte : `PATCH /auth/me` (nom), `POST /auth/change-password` (révoque toutes les sessions, renvoie de nouveaux jetons pour l'appareil courant), `POST /auth/delete-account` (membres uniquement, mot de passe exigé, suppression en cascade). Mauvais mot de passe = 403 (jamais 401, que le client interpréterait comme un jeton expiré).
+- Appareil : `POST /devices` à chaque lancement, changement de compte ou de langue, une fois par semaine au maximum sinon (`push.registration.v1`). Silencieux tant que la permission n'est pas accordée ; invitation unique après l'écran de bienvenue (`push.prompted`). Déconnexion = réenregistrement anonyme.
+- Les catégories de notifications ne sont réglables que pour un compte connecté (le serveur ne peut pas filtrer les appareils anonymes).
+- Rappels de prières : notifications locales (`prayer-AAAA-MM-JJ-prière`), 7 jours, 40 maximum, reprogrammées à l'ouverture et au retour dans l'application d'après les calendriers publiés. Délai stocké sur l'appareil (`prayer-reminders.v1`) et envoyé au serveur sans être relu. Hors connexion, les rappels existants sont conservés.
+- Boîte de réception : lecture optimiste (liste et compteur), compteur rafraîchi chaque minute, au retour dans l'application et à la réception d'une notification.
+- Langue : `PATCH /me/preferences` au changement de langue (le serveur met à jour la langue des appareils du compte).

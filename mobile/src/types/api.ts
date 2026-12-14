@@ -137,3 +137,51 @@ export interface BiographySectionItem {
   sortOrder: number;
   imageUrl: string | null;
 }
+
+export type NotificationType =
+  | 'brochure'
+  | 'prayer_schedule'
+  | 'video'
+  | 'event'
+  | 'announcement'
+  | 'event_update';
+
+export interface InboxNotification {
+  id: number;
+  type: NotificationType;
+  title: LocalizedText;
+  body: LocalizedText;
+  payload: { screen: string; id?: number } | null;
+  createdAt: string;
+  isRead: boolean;
+  readAt: string | null;
+}
+
+export interface UserPreferences {
+  language: 'fr' | 'ar';
+  notifyPrayers: boolean;
+  prayerReminderMinutes: number;
+  notifyBrochures: boolean;
+  notifyVideos: boolean;
+  notifyEvents: boolean;
+  notifyAnnouncements: boolean;
+}
+
+export type SavedType = 'brochure' | 'video' | 'event';
+
+export interface FavoriteEntry {
+  type: SavedType;
+  targetId: number;
+  addedAt: string;
+  /** false : le contenu a été dépublié depuis. */
+  available: boolean;
+  item: BrochureItem | VideoItem | EventItem | null;
+}
+
+export interface HistoryEntry {
+  type: 'brochure' | 'video';
+  targetId: number;
+  viewedAt: string;
+  available: boolean;
+  item: BrochureItem | VideoItem | null;
+}

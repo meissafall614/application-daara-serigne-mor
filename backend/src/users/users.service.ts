@@ -85,6 +85,29 @@ export class UsersService {
     await this.repo.update({ id }, { lastLoginAt: new Date() });
   }
 
+  /** Charge aussi le hash du mot de passe (exclu par défaut). */
+  findByIdWithPassword(id: number): Promise<User | null> {
+    return this.repo
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .leftJoinAndSelect('user.role', 'role')
+      .where('user.id = :id', { id })
+      .getOne();
+  }
+
+  async updateFullName(id: number, fullName: string): Promise<void> {
+    await this.repo.update({ id }, { fullName });
+  }
+
+  async updatePasswordHash(id: number, passwordHash: string): Promise<void> {
+    await this.repo.update({ id }, { passwordHash });
+  }
+
+  /** Les clés étrangères en CASCADE effacent favoris, historique, préférences, appareils et jetons. */
+  async deleteById(id: number): Promise<void> {
+    await this.repo.delete({ id });
+  }
+
   async createStaff(actor: AuthUser, dto: CreateStaffDto): Promise<UserResponseDto> {
     this.assertCanAssign(actor.role, dto.role);
 

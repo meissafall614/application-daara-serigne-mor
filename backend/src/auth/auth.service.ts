@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -10,10 +11,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { createHash, randomUUID } from 'node:crypto';
 import { IsNull, QueryFailedError, Repository } from 'typeorm';
+import { RoleName } from '../roles/enums/role-name.enum.js';
 import { toUserResponse, UserResponseDto } from '../users/dto/user-response.dto.js';
 import { User } from '../users/entities/user.entity.js';
 import { UserStatus } from '../users/enums/user-status.enum.js';
 import { UsersService } from '../users/users.service.js';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/account.dto.js';
 import { AuthResponseDto, AuthTokensDto } from './dto/auth-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -136,7 +139,46 @@ export class AuthService {
     return toUserResponse(user);
   }
 
+  async updateProfile(userId: number, dto: UpdateProfileDto): Promise<UserResponseDto> {
+    await this.users.updateFullName(userId, dto.fullName);
+    return this.me(userId);
+  }
+
+  /** Les autres appareils sont déconnectés ; l'appareil courant reçoit de nouveaux jetons. */
+  async changePassword(userId: number, dto: ChangePasswordDto): Promise<AuthTokensDto> {
+    const user = await this.users.findByIdWithPassword(userId);
+    if (!user) throw new UnauthorizedException();
+
+    await this.assertPassword(user, dto.currentPassword);
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException('Le nouveau mot de passe doit être différent de l’ancien');
+    }
+
+    await this.users.updatePasswordHash(user.id, await argon2.hash(dto.newPassword));
+    await this.revokeAllForUser(user.id);
+    return this.issueTokens(user);
+  }
+
+  async deleteAccount(userId: number, password: string): Promise<void> {
+    const user = await this.users.findByIdWithPassword(userId);
+    if (!user) throw new UnauthorizedException();
+
+    if (user.role.name !== RoleName.MEMBER) {
+      throw new ForbiddenException(
+        'Les comptes du personnel sont supprimés par un administrateur',
+      );
+    }
+    await this.assertPassword(user, password);
+    await this.users.deleteById(user.id);
+  }
+
   // ---------------------------------------------------------------- privé
+
+  /** 403 et non 401 : un 401 serait pris pour un jeton expiré par l'application mobile. */
+  private async assertPassword(user: User, password: string): Promise<void> {
+    const valid = await argon2.verify(user.passwordHash, password).catch(() => false);
+    if (!valid) throw new ForbiddenException('Mot de passe incorrect');
+  }
 
   private async buildAuthResponse(user: User): Promise<AuthResponseDto> {
     const tokens = await this.issueTokens(user);

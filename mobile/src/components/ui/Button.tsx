@@ -10,11 +10,17 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-type BaseProps = Props & { variant: 'primary' | 'secondary' };
+type Variant = 'primary' | 'secondary' | 'danger';
 
-function BaseButton({ variant, title, onPress, loading, disabled, style }: BaseProps) {
+const PALETTE = {
+  primary: { bg: colors.primary, border: colors.primary, pressed: colors.primaryDark, text: colors.white },
+  secondary: { bg: colors.white, border: colors.primary, pressed: colors.primaryLight, text: colors.primary },
+  danger: { bg: colors.error, border: colors.error, pressed: '#A93C3C', text: colors.white },
+} as const;
+
+function BaseButton({ variant, title, onPress, loading, disabled, style }: Props & { variant: Variant }) {
   const inactive = !!disabled || !!loading;
-  const primary = variant === 'primary';
+  const palette = PALETTE[variant];
 
   return (
     <Pressable
@@ -24,20 +30,15 @@ function BaseButton({ variant, title, onPress, loading, disabled, style }: BaseP
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        primary ? styles.primary : styles.secondary,
-        pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
+        { backgroundColor: pressed ? palette.pressed : palette.bg, borderColor: palette.border },
         inactive && styles.disabled,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? colors.white : colors.primary} />
+        <ActivityIndicator color={palette.text} />
       ) : (
-        <AppText
-          variant="subtitle"
-          weight="semibold"
-          color={primary ? colors.white : colors.primary}
-        >
+        <AppText variant="subtitle" weight="semibold" color={palette.text}>
           {title}
         </AppText>
       )}
@@ -47,6 +48,7 @@ function BaseButton({ variant, title, onPress, loading, disabled, style }: BaseP
 
 export const PrimaryButton = (props: Props) => <BaseButton variant="primary" {...props} />;
 export const SecondaryButton = (props: Props) => <BaseButton variant="secondary" {...props} />;
+export const DangerButton = (props: Props) => <BaseButton variant="danger" {...props} />;
 
 const styles = StyleSheet.create({
   base: {
@@ -57,9 +59,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  primaryPressed: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
-  secondary: { backgroundColor: colors.white, borderColor: colors.primary },
-  secondaryPressed: { backgroundColor: colors.primaryLight },
   disabled: { opacity: 0.5 },
 });

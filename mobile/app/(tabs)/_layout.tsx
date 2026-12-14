@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
+import { useUnreadCount } from '@/features/notifications/api';
 import { useAuthStore } from '@/store/auth.store';
 import { colors, getFontFamily } from '@/theme';
 
@@ -22,6 +23,7 @@ export default function TabsLayout() {
   const { t, i18n } = useTranslation();
   const status = useAuthStore((state) => state.status);
   const welcomeSeen = useAuthStore((state) => state.welcomeSeen);
+  const unread = useUnreadCount().data ?? 0;
 
   // Premier lancement : écran de bienvenue (connexion, inscription ou mode visiteur)
   if (!welcomeSeen && status !== 'authenticated') return <Redirect href="/welcome" />;
@@ -34,6 +36,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
         tabBarLabelStyle: { fontFamily: getFontFamily(i18n.language, 'semibold'), fontSize: 12 },
+        tabBarBadgeStyle: { backgroundColor: colors.error },
       }}
     >
       <Tabs.Screen
@@ -50,7 +53,11 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="profil"
-        options={{ title: t('tabs.profile'), tabBarIcon: icon('person', 'person-outline') }}
+        options={{
+          title: t('tabs.profile'),
+          tabBarIcon: icon('person', 'person-outline'),
+          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+        }}
       />
     </Tabs>
   );

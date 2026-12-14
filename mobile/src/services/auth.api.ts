@@ -1,4 +1,4 @@
-import type { AuthResponse, AuthUser } from '@/types/api';
+import type { AuthResponse, AuthUser, TokenPair } from '@/types/api';
 import { apiFetch } from './api';
 
 export const authApi = {
@@ -17,4 +17,16 @@ export const authApi = {
     }),
 
   me: (timeoutMs?: number) => apiFetch<AuthUser>('/auth/me', { timeoutMs }),
+
+  updateProfile: (fullName: string) =>
+    apiFetch<AuthUser>('/auth/me', { method: 'PATCH', body: { fullName } }),
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiFetch<TokenPair>('/auth/change-password', {
+      method: 'POST',
+      body: { currentPassword, newPassword },
+    }),
+
+  deleteAccount: (password: string) =>
+    apiFetch<void>('/auth/delete-account', { method: 'POST', body: { password } }),
 };

@@ -5,6 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { PrayerReminderSync } from '@/components/system/PrayerReminderSync';
+import { PushBootstrap } from '@/components/system/PushBootstrap';
 import { useDownloadsStore } from '@/features/downloads/store';
 import { NotificationRouter } from '@/features/notifications/NotificationRouter';
 import { setupNotifications } from '@/features/reminders/service';
@@ -73,6 +75,8 @@ export default function RootLayout() {
         <Stack.Screen name="register" />
       </Stack>
       <NotificationRouter />
+      <PushBootstrap />
+      <PrayerReminderSync />
     </QueryClientProvider>
   );
 }

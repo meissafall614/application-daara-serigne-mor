@@ -32,6 +32,9 @@ interface AuthState {
   signUp: (input: RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
   completeWelcome: () => Promise<void>;
+  updateProfile: (fullName: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 function parseUser(raw: string | null): AuthUser | null {
@@ -134,6 +137,22 @@ export const useAuthStore = create<AuthState>((set) => {
     completeWelcome: async () => {
       await AsyncStorage.setItem(WELCOME_KEY, '1');
       set({ welcomeSeen: true });
+    },
+
+    updateProfile: async (fullName) => {
+      const user = await authApi.updateProfile(fullName.trim());
+      await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
+      set({ user });
+    },
+
+    /** Le serveur déconnecte les autres appareils et renvoie de nouveaux jetons pour celui-ci. */
+    changePassword: async (currentPassword, newPassword) => {
+      await saveTokens(await authApi.changePassword(currentPassword, newPassword));
+    },
+
+    deleteAccount: async (password) => {
+      await authApi.deleteAccount(password);
+      await dropSession();
     },
   };
 });
