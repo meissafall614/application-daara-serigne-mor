@@ -114,3 +114,12 @@ videos, biography_sections, events, announcements, notifications, favorites, use
 - Téléchargements : PDF et couverture dans `Paths.document/brochures` (stockage permanent), métadonnées persistées dans AsyncStorage (`downloads.v1`) avec une copie de la brochure. Un document téléchargé est toujours lu depuis le téléphone ; le détail et le lecteur fonctionnent sans réseau.
 - Lecteur : `react-native-pdf` (module natif, development build). Dans Expo Go, repli vers « ouvrir avec une autre application ».
 - Partage : titre + lien public `/files/:id` du PDF.
+
+## Horaires, vidéos, biographie, activités et rappels (mobile)
+
+- Horaires : calendrier en vigueur, calendriers à venir (`scope=upcoming`) et historique paginé (`scope=past`). Prochaine prière calculée localement d'après les horaires officiels (jamais inventée).
+- Vidéos hébergées : `expo-video` sur `/files/:id` (lecture par morceaux). YouTube/Vimeo : WebView verrouillée sur une page HTML locale (adresse d'intégration revérifiée côté application, origine https envoyée en Referer, navigation externe bloquée). Facebook : ouverture externe.
+- Biographie : sections regroupées par type ; texte en Markdown limité (titres, gras, italique, listes, citations), sans HTML, sans liens ni images.
+- Rappels d'événements : notifications locales (`expo-notifications`), un rappel par événement, délais 1 j / 3 h / 1 h / 30 min, persistés dans AsyncStorage (`event-reminders.v1`) et reprogrammés si la date de l'événement change.
+- Toucher une notification (locale ou serveur) ouvre l'écran indiqué par `{screen, id}` (`features/notifications/routing.ts`), y compris à froid.
+- Favoris : `useFavorites(type)` pour brochures, vidéos et événements.

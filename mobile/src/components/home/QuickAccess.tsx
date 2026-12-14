@@ -6,11 +6,14 @@ import { AppText } from '@/components/ui/AppText';
 import type { IconName } from '@/components/ui/icon';
 import { colors, radius, spacing } from '@/theme';
 
-const ITEMS: Array<{ key: 'library' | 'prayers' | 'videos' | 'events'; icon: IconName; route: string }> = [
+type Key = 'library' | 'prayers' | 'videos' | 'events' | 'biography';
+
+const ITEMS: Array<{ key: Key; icon: IconName; route: string }> = [
   { key: 'library', icon: 'book-outline', route: '/bibliotheque' },
   { key: 'prayers', icon: 'time-outline', route: '/prayer-times' },
   { key: 'videos', icon: 'play-circle-outline', route: '/videos' },
   { key: 'events', icon: 'calendar-outline', route: '/activites' },
+  { key: 'biography', icon: 'person-circle-outline', route: '/biography' },
 ];
 
 export function QuickAccess() {
@@ -27,7 +30,7 @@ export function QuickAccess() {
           style={styles.tile}
         >
           <View style={styles.icon}>
-            <Ionicons name={item.icon} size={24} color={colors.primary} />
+            <Ionicons name={item.icon} size={22} color={colors.primary} />
           </View>
           <AppText variant="caption" weight="semibold" numberOfLines={1} style={styles.label}>
             {t(`home.quick.${item.key}`)}
@@ -39,11 +42,11 @@ export function QuickAccess() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.xs },
   tile: { flex: 1, alignItems: 'center', gap: spacing.xs },
   icon: {
     width: '100%',
-    aspectRatio: 1.15,
+    aspectRatio: 1,
     borderRadius: radius.md,
     backgroundColor: colors.white,
     borderWidth: 1,

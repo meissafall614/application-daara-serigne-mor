@@ -113,7 +113,11 @@ export default function HomeScreen() {
           {(items) => (
             <View style={styles.list}>
               {items.map((video) => (
-                <VideoCard key={video.id} video={video} onPress={() => router.push('/videos')} />
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  onPress={() => router.push({ pathname: '/video/[id]', params: { id: String(video.id) } })}
+                />
               ))}
             </View>
           )}
@@ -128,7 +132,11 @@ export default function HomeScreen() {
           {(items) => (
             <View style={styles.list}>
               {items.map((event) => (
-                <EventCard key={event.id} event={event} onPress={() => router.navigate('/activites')} />
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onPress={() => router.push({ pathname: '/event/[id]', params: { id: String(event.id) } })}
+                />
               ))}
             </View>
           )}

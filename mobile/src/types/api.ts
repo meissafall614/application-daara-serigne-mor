@@ -118,3 +118,22 @@ export interface AnnouncementItem {
 }
 
 export type FavoriteIds = Record<'brochure' | 'video' | 'event', number[]>;
+
+export type BiographySectionType =
+  | 'presentation'
+  | 'biography'
+  | 'journey'
+  | 'teachings'
+  | 'timeline'
+  | 'gallery'
+  | 'testimony';
+
+export interface BiographySectionItem {
+  id: number;
+  type: BiographySectionType;
+  title: LocalizedText;
+  body: LocalizedText;
+  year: number | null;
+  sortOrder: number;
+  imageUrl: string | null;
+}

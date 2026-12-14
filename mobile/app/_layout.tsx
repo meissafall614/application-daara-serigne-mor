@@ -5,7 +5,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { useDownloadsHydrated } from '@/features/downloads/store';
+import { useDownloadsStore } from '@/features/downloads/store';
+import { NotificationRouter } from '@/features/notifications/NotificationRouter';
+import { setupNotifications } from '@/features/reminders/service';
+import { useRemindersStore } from '@/features/reminders/store';
+import { usePersistHydrated } from '@/hooks/usePersistHydrated';
 import { bootstrapLanguage } from '@/i18n';
 import { queryClient } from '@/services/queryClient';
 import { useAuthStore } from '@/store/auth.store';
@@ -16,7 +20,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const [languageReady, setLanguageReady] = useState(false);
-  const downloadsReady = useDownloadsHydrated();
+  const downloadsReady = usePersistHydrated(useDownloadsStore);
+  const remindersReady = usePersistHydrated(useRemindersStore);
   const status = useAuthStore((state) => state.status);
   const restoreSession = useAuthStore((state) => state.restore);
 
@@ -32,6 +37,10 @@ export default function RootLayout() {
     restoreSession().catch(() => {});
   }, [restoreSession]);
 
+  useEffect(() => {
+    setupNotifications().catch(() => {});
+  }, []);
+
   // React Query : actualise les données périmées quand l'application revient au premier plan
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -40,9 +49,13 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, []);
 
-  // Le splash natif reste affiché tant que polices, langue, session et téléchargements ne sont pas prêts
+  // Le splash natif reste affiché tant que polices, langue, session et stockages ne sont pas prêts
   const ready =
-    (fontsLoaded || !!fontError) && languageReady && downloadsReady && status !== 'loading';
+    (fontsLoaded || !!fontError) &&
+    languageReady &&
+    downloadsReady &&
+    remindersReady &&
+    status !== 'loading';
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -59,6 +72,7 @@ export default function RootLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
       </Stack>
+      <NotificationRouter />
     </QueryClientProvider>
   );
 }
